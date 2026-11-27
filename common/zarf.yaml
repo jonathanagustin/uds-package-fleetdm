@@ -1,27 +1,37 @@
 # Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
-# yaml-language-server: $schema=https://raw.githubusercontent.com/defenseunicorns/zarf/main/zarf.schema.json
-kind: ZarfPackageConfig
+# yaml-language-server: $schema=https://raw.githubusercontent.com/zarf-dev/zarf/main/zarf.schema.json
+# v1beta1 imports a ZarfComponentConfig (one component), not a package directory.
+# Paths here are relative to this file (common/).
+# https://docs.zarf.dev/best-practices/v1alpha1-to-v1beta1/#component-imports
+apiVersion: zarf.dev/v1beta1
+kind: ZarfComponentConfig
 metadata:
-  name: reference-package-common
+  name: reference-package
   description: "UDS Reference Package Common Package"
+  version: "dev"
 
-components:
-  - name: reference-package
-    required: true
-    charts:
-      - name: uds-reference-package-config
-        namespace: reference-package
-        version: 0.2.0
-        localPath: ../chart
-        values:
-          - sourcePath: "."
-            targetPath: "."
-      - name: reference-package
-        namespace: reference-package
-        version: 0.3.0
+values:
+  files:
+    - ../values.yaml
+  schema: ../values.schema.json
+
+component:
+  charts:
+    - name: uds-reference-package-config
+      namespace: reference-package
+      local:
+        path: ../chart
+      values:
+        - sourcePath: "."
+          targetPath: "."
+    - name: reference-package
+      namespace: reference-package
+      oci:
         url: oci://ghcr.io/uds-packages/reference-package/helm/reference-package
-        values:
-          - sourcePath: "."
-            targetPath: "."
+        ref:
+          tag: "0.3.0"
+      values:
+        - sourcePath: "."
+          targetPath: "."

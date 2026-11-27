@@ -1,7 +1,10 @@
 # Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
-# yaml-language-server: $schema=https://raw.githubusercontent.com/defenseunicorns/zarf/main/zarf.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/zarf-dev/zarf/main/zarf.schema.json
+# Converted to Zarf v1 / schema zarf.dev/v1beta1 (minimum Zarf 1.0.0).
+# https://docs.zarf.dev/best-practices/v1alpha1-to-v1beta1/
+apiVersion: zarf.dev/v1beta1
 kind: ZarfPackageConfig
 metadata:
   name: reference-package
@@ -13,31 +16,37 @@ values:
     - values.yaml
   schema: values.schema.json
 
+# https://docs.zarf.dev/schema/v1beta1-package/#versionrequirement
+build:
+  versionRequirements:
+    - version: "1.0.0"
+      reason: "Package authored for Zarf v1beta1 schema"
+
 components:
   - name: reference-package
-    required: true
     description: "Deploy Upstream Reference Package"
     import:
-      path: common
-    only:
+      local:
+        - path: common/zarf.yaml
+    selector:
       flavor: upstream
     charts:
       - name: reference-package
         valuesFiles:
-          - values/upstream-values.yaml
+          - path: values/upstream-values.yaml
     images:
-      - ghcr.io/uds-packages/reference-package/container/reference-package:v0.3.0
+      - name: ghcr.io/uds-packages/reference-package/container/reference-package:v0.3.0
 
   - name: reference-package
-    required: true
     description: "Deploy Unicorn Reference Package"
     import:
-      path: common
-    only:
+      local:
+        - path: common/zarf.yaml
+    selector:
       flavor: unicorn
     charts:
       - name: reference-package
         valuesFiles:
-          - values/unicorn-values.yaml
+          - path: values/unicorn-values.yaml
     images:
-      - ghcr.io/uds-packages/reference-package/container/reference-package:v0.3.0
+      - name: ghcr.io/uds-packages/reference-package/container/reference-package:v0.3.0
