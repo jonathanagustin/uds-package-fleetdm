@@ -1,7 +1,9 @@
-# Copyright 2024 Defense Unicorns
+# Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
-image:
-  repository: ghcr.io/uds-packages/reference-package/container/reference-package
-  tag: v0.3.0
-  pullPolicy: IfNotPresent
+# Flavor overlay for `unicorn`.
+# Placeholder: uses the same official fleetdm images as upstream until a
+# hardened unicorn rebuild exists. TODO: replace if/when this is donated.
+
+imageRepository: fleetdm/fleet
+imageTag: v4.96.0

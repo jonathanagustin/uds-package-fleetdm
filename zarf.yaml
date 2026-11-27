@@ -2,14 +2,29 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
 # yaml-language-server: $schema=https://raw.githubusercontent.com/zarf-dev/zarf/main/zarf.schema.json
-# Converted to Zarf v1 / schema zarf.dev/v1beta1 (minimum Zarf 1.0.0).
+# UDS package wrapping fleetdm (fleetdm.com), the osquery-based device management
+# tool. This is not Defense Unicorns' "UDS Fleet" edge product.
+#
+# Authored for Zarf v1 / schema zarf.dev/v1beta1 (minimum Zarf 1.0.0).
 # https://docs.zarf.dev/best-practices/v1alpha1-to-v1beta1/
+#
+# Do not run `uds create` / `zarf` / deploy until the image-tag and chart-ref
+# TODOs below are finalized.
 apiVersion: zarf.dev/v1beta1
 kind: ZarfPackageConfig
 metadata:
-  name: reference-package
-  description: "UDS Reference Package package"
+  # Package identity is `fleetdm` to distinguish this from UDS Fleet.
+  # Kubernetes namespace, Helm release, and Service names stay `fleet` to match
+  # fleetdm's official Helm chart.
+  name: fleetdm
+  description: "WIP UDS package for fleetdm (fleetdm.com) device management"
   version: "dev"
+  # https://docs.defenseunicorns.com/core/main/concepts/configuration-and-packaging/package-metadata/
+  annotations:
+    dev.uds.title: "fleetdm"
+    dev.uds.categories: "Device Management, Security"
+    dev.uds.tagline: "Open-source device management from fleetdm.com, powered by osquery"
+    dev.uds.keywords: "fleetdm, Fleet, osquery, MDM, device management, endpoint"
 
 values:
   files:
@@ -22,31 +37,52 @@ build:
     - version: "1.0.0"
       reason: "Package authored for Zarf v1beta1 schema"
 
+# Only official upstream images are packaged today. The unicorn flavor is kept
+# to match the reference-package layout; it currently uses the same official
+# images. A hardened unicorn rebuild is a future donation-time consideration.
+
 components:
-  - name: reference-package
-    description: "Deploy Upstream Reference Package"
+  - name: fleetdm
+    description: "Deploy fleetdm (fleetdm.com) from the official Helm chart and images (upstream flavor)"
     import:
       local:
         - path: common/zarf.yaml
     selector:
       flavor: upstream
     charts:
-      - name: reference-package
+      - name: fleet
         valuesFiles:
           - path: values/upstream-values.yaml
+    # TODO: finalize this list (and tags) by running `uds zarf dev find-images`
+    # before the first `uds create`. The fleetdm Helm chart also pulls subchart
+    # images (MySQL, Valkey) whose exact tags can change with chart versions.
     images:
-      - name: ghcr.io/uds-packages/reference-package/container/reference-package:v0.3.0
+      # TODO: confirm against the fleetdm Helm chart's imageTag / appVersion.
+      # Chart v7.0.34 currently ships appVersion v4.96.0.
+      - name: fleetdm/fleet:v4.96.0
+      # In-tree MySQL subchart default is mysql:8.4 (confirm with find-images).
+      # https://github.com/fleetdm/fleet/tree/main/charts/fleet/charts/mysql
+      - name: mysql:8.4
+      # TODO: confirm the exact tag pulled by the Valkey Helm chart version
+      # pinned in fleetdm's Chart.yaml (currently valkey 0.9.3).
+      # Official image is valkey/valkey. This tag is a placeholder.
+      - name: valkey/valkey:8
 
-  - name: reference-package
-    description: "Deploy Unicorn Reference Package"
+  - name: fleetdm
+    description: "Deploy fleetdm (fleetdm.com) from the official Helm chart and images (unicorn flavor placeholder)"
     import:
       local:
         - path: common/zarf.yaml
     selector:
       flavor: unicorn
     charts:
-      - name: reference-package
+      - name: fleet
         valuesFiles:
           - path: values/unicorn-values.yaml
+    # Same official images as upstream until a hardened unicorn rebuild exists.
+    # TODO: replace with unicorn-rebuilt images if/when this is donated.
     images:
-      - name: ghcr.io/uds-packages/reference-package/container/reference-package:v0.3.0
+      # TODO: confirm with `uds zarf dev find-images`.
+      - name: fleetdm/fleet:v4.96.0
+      - name: mysql:8.4
+      - name: valkey/valkey:8
