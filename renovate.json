@@ -12,7 +12,7 @@
   ],
   "packageRules": [
     {
-      "groupName": "Reference Package Support Dependencies",
+      "groupName": "fleetdm Support Dependencies",
       "labels": [
         "support-deps"
       ],
@@ -22,7 +22,7 @@
       ]
     },
     {
-      "groupName": "Reference Package Package Dependencies",
+      "groupName": "fleetdm Package Dependencies",
       "labels": [
         "package-deps"
       ],
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "groupName": "Reference Package Package Dependencies",
+      "groupName": "fleetdm Package Dependencies",
       "labels": [
         "package-deps"
       ],

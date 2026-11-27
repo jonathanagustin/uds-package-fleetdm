@@ -1,4 +1,4 @@
-# Copyright 2024 Defense Unicorns
+# Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 # yaml-language-server: $schema=https://raw.githubusercontent.com/defenseunicorns/uds-cli/refs/heads/main/tasks.schema.json
 tasks:
@@ -6,43 +6,26 @@ tasks:
     actions:
       - task: health-check
       - task: ingress
-      - task: ui
 
-  # Ensure application deploys successfully and becomes available
+  # Ensure fleetdm deploys successfully and becomes available
   - name: health-check
     actions:
-      - description: Reference Package Health Check
+      - description: fleetdm Health Check
         wait:
           cluster:
             kind: Deployment
-            name: reference-package
-            namespace: reference-package
+            name: fleet
+            namespace: fleet
             condition: Available
 
   - name: ingress
     actions:
-      - description: Reference Package UI Status Check
+      - description: fleetdm UI Status Check
         maxRetries: 30
         cmd: |
-          STATUS=$(curl -L -o /dev/null -s -w "%{http_code}\n" https://reference-package.uds.dev)
-          echo "Reference Package system status: ${STATUS}"
+          STATUS=$(curl -L -o /dev/null -s -w "%{http_code}\n" https://fleet.uds.dev)
+          echo "fleetdm system status: ${STATUS}"
           if [ "$STATUS" != "200" ]; then
             sleep 10
             exit 1
           fi
-
-  - name: ui
-    description: Reference Package UI Checks
-    actions:
-      - cmd: |
-          docker run --rm \
-            --network=host \
-            --shm-size=1g \
-            --security-opt seccomp=unconfined \
-            --user "$(id -u):$(id -g)" \
-            -e HOME=/tmp \
-            -e NPM_CONFIG_CACHE=/tmp/.npm \
-            -v "$(pwd)":/app -w /app \
-            mcr.microsoft.com/playwright:v1.64.1 \
-            bash -lc "npm ci && npx playwright test"
-        dir: tests
