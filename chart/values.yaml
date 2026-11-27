@@ -1,53 +1,25 @@
 # Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
+# Defaults for the local uds-fleet-config chart. Root values.yaml is mapped
+# onto this chart at deploy time (sourcePath: "." / targetPath: ".").
+
 domain: "uds.dev"
 
 sso:
-  enabled: true
-  secretName: reference-package-sso
-
-postgres:
-  username: "reference"
-  # Note: Specifying password as anything other than "" will not use the existingSecret
-  password: ""
-  existingSecret:
-    name: "reference-package.reference-package.pg-cluster.credentials.postgresql.acid.zalan.do"
-    passwordKey: password
-    usernameKey: username
-  host: "pg-cluster.postgres.svc.cluster.local"
-  dbName: "reference"
-  # Example: "?connect_timeout=10&sslmode=disable"
-  connectionOptions: "?sslmode=disable"
-  # Set to false to use external postgres
-  internal: true
-  selector:
-    cluster-name: pg-cluster
-  namespace: postgres
-  port: 5432
-
-objectStorage:
-  # Set to true to wire the app to object storage (provisioned by the minio-operator apps override)
   enabled: false
-  bucket: "reference"
-  endpoint: "uds-minio-hl.minio.svc.cluster.local:9000"
-  useSSL: false
-  # Credentials copied into this namespace by the minio-operator apps override.
-  # Note: Setting accessKey/secretKey to anything other than "" will not use the existingSecret
-  accessKey: ""
-  secretKey: ""
-  existingSecret:
-    name: "reference-package-minio"
-    accessKeyKey: access_key
-    secretKeyKey: secret_key
-  # Set to false to use external object storage
-  internal: true
-  selector:
-    v1.min.io/tenant: uds-minio
-  namespace: minio
-  port: 9000
-
-additionalNetworkAllow: []
+  secretName: fleet-sso
 
 monitoring:
   enabled: true
+  path: /healthz
+  portName: http
+
+fleet:
+  listenPort: 8080
+  serviceName: fleet
+  selector:
+    app: fleet
+  serverPrivateKey: ""
+
+additionalNetworkAllow: []

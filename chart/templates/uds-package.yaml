@@ -1,10 +1,11 @@
 # Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
+# UDS Operator API - not the Zarf package schema. Keep uds.dev/v1alpha1.
 apiVersion: uds.dev/v1alpha1
 kind: Package
 metadata:
-  name: reference-package
+  name: fleet
   namespace: {{ .Release.Namespace }}
 spec:
   caBundle:
@@ -14,86 +15,73 @@ spec:
       labels:
         uds.dev/pod-reload: "true"
       annotations:
-        uds.dev/pod-reload-selector: "app=reference-package"
+        uds.dev/pod-reload-selector: "app=fleet"
   {{- if .Values.sso.enabled }}
   sso:
-    - name: Reference Package Login
+    - name: fleetdm Login
       protocol: openid-connect
-      clientId: uds-reference-package
+      clientId: uds-fleetdm
       secretName: {{ .Values.sso.secretName }}
       redirectUris:
-        - "https://reference-package.{{ .Values.domain }}/callback"
-        - "https://reference-package.{{ .Values.domain }}"
+        - "https://fleet.{{ .Values.domain }}/callback"
+        - "https://fleet.{{ .Values.domain }}"
       secretTemplate:
         KEYCLOAK_URL: "https://sso.{{ .Values.domain }}/realms/uds"
         KEYCLOAK_CLIENT_ID: "clientField(clientId)"
         KEYCLOAK_CLIENT_SECRET: "clientField(secret)"
-        APP_CALLBACK_URL: "https://reference-package.{{ .Values.domain }}/callback"
+        APP_CALLBACK_URL: "https://fleet.{{ .Values.domain }}/callback"
   {{- end }}
+  {{- if .Values.monitoring.enabled }}
+  # TODO: confirm selector, portName, and path against the running fleetdm Service.
   monitor:
     - selector:
-        app: reference-package
-      targetPort: 8080
-      portName: http
-      path: /metrics
+        {{- toYaml .Values.fleet.selector | nindent 8 }}
+      targetPort: {{ .Values.fleet.listenPort }}
+      portName: {{ .Values.monitoring.portName }}
+      path: {{ .Values.monitoring.path }}
       kind: ServiceMonitor
-      description: Metrics scraping for Reference Package
+      description: fleetdm health / metrics scrape (placeholder)
+  {{- end }}
 
   network:
     serviceMesh:
       mode: ambient
     expose:
-      - service: reference-package
+      # Publishes fleetdm on the UDS tenant gateway at https://fleet.<domain>
+      # The chart's own Ingress is left disabled; UDS owns ingress.
+      - service: {{ .Values.fleet.serviceName }}
         selector:
-          app: reference-package
+          {{- toYaml .Values.fleet.selector | nindent 10 }}
         gateway: tenant
-        host: reference-package
-        port: 8080
+        host: fleet
+        port: {{ .Values.fleet.listenPort }}
         uptime:
           checks:
             paths:
-              - /ready
+              - {{ .Values.monitoring.path | default "/healthz" }}
+
     allow:
       - direction: Ingress
         remoteGenerated: IntraNamespace
 
       - direction: Egress
         remoteGenerated: IntraNamespace
+        description: fleetdm to bundled MySQL and Valkey in the fleet namespace
 
+      # fleetdm optionally reaches out for vulnerability feeds, software, and integrations.
+      # TODO: tighten this for production (pin destinations rather than Anywhere).
       - direction: Egress
-        selector:
-          app: reference-package
-        {{- if .Values.postgres.internal }}
-        remoteNamespace: {{ .Values.postgres.namespace | quote }}
-        remoteSelector:
-          {{ .Values.postgres.selector | toYaml | nindent 10 }}
-        port: {{ .Values.postgres.port }}
-        {{- else }}
         remoteGenerated: Anywhere
-        {{- end }}
-        description: "Reference Package Postgres"
+        port: 443
+        description: "TODO: tighten - optional fleetdm egress for vulnerability intel and integrations"
 
-      {{- if .Values.objectStorage.enabled }}
-      - direction: Egress
-        selector:
-          app: reference-package
-        {{- if .Values.objectStorage.internal }}
-        remoteNamespace: {{ .Values.objectStorage.namespace | quote }}
-        remoteSelector:
-          {{ .Values.objectStorage.selector | toYaml | nindent 10 }}
-        port: {{ .Values.objectStorage.port }}
-        {{- else }}
-        remoteGenerated: Anywhere
-        {{- end }}
-        description: "Reference Package Object Storage"
-      {{- end }}
-
+      {{- if .Values.sso.enabled }}
       - direction: Egress
         remoteNamespace: keycloak
         remoteSelector:
           app.kubernetes.io/name: keycloak
         selector:
-          app: reference-package
+          {{- toYaml .Values.fleet.selector | nindent 10 }}
         port: 8080
         description: "Keycloak OIDC backend (operator only generates for Authservice clients)"
 
@@ -102,9 +90,10 @@ spec:
         remoteSelector:
           app: tenant-ingressgateway
         selector:
-          app: reference-package
+          {{- toYaml .Values.fleet.selector | nindent 10 }}
         port: 443
         description: "Keycloak via tenant gateway for OIDC issuer (operator only generates for Authservice clients)"
+      {{- end }}
 
       # Custom rules for unanticipated scenarios
       {{- with .Values.additionalNetworkAllow }}
