@@ -45,7 +45,8 @@ MySQL passwords and `fleet.serverPrivateKey` are not set in the test bundle valu
 | --- | --- |
 | `domain` | Base domain. FleetDM is exposed at `https://fleet.<domain>`. |
 | `hostName` | Hostname the FleetDM server itself uses. Keep in sync with `domain`. |
-| `sso.enabled` | Optional Keycloak SAML client via the Package CR (FleetDM SSO is SAML 2.0, not OIDC). Off by default. Enabling creates the client and a secret with `samlIdpCertificate`; still configure FleetDM's SAML settings against Keycloak (`https://sso.<domain>/realms/uds/protocol/saml`, entity ID `https://fleet.<domain>`, ACS `https://fleet.<domain>/api/v1/fleet/sso/callback`). |
+| `sso.enabled` | Optional Keycloak SAML client via the Package CR (`protocol: saml`, SAML settings in `attributes`, credentials in `secretConfig`). FleetDM SSO is SAML 2.0, not OIDC. Off by default. Enabling creates client `uds-fleetdm` (display name `FleetDM Login`) and a Secret (default `fleet-sso`) templated with `samlIdpCertificate`, the ACS URL, Keycloak's SAML IdP URL (`https://sso.<domain>/realms/uds/protocol/saml`), and the realm entity ID (`https://sso.<domain>/realms/uds`). Still configure FleetDM's own SAML settings to match: SP entity ID `uds-fleetdm`, ACS `https://fleet.<domain>/api/v1/fleet/sso/callback`. |
+| `sso.secretName` | Name of the operator-generated SSO Secret (`secretConfig.name`). Default `fleet-sso`. |
 | `monitoring.enabled` / `path` | ServiceMonitor scrape. Path is `/metrics` on port 8080. FleetDM only mounts `/metrics` when Prometheus basic auth is set or `FLEET_PROMETHEUS_BASIC_AUTH_DISABLE=true` (set in this package's small-dev defaults). Uptime checks stay on `/healthz`. |
 | `fleet.listenPort` / `serviceName` / `selector` | Must match the official chart's Service (`fleet` / `app: fleet` / port 8080). |
 | `fleet.serverPrivateKey` | `FLEET_SERVER_PRIVATE_KEY`. Required for macOS MDM. |

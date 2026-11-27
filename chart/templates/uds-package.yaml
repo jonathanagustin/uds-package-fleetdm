@@ -17,32 +17,41 @@ spec:
       annotations:
         uds.dev/pod-reload-selector: "app=fleet"
   {{- if .Values.sso.enabled }}
-  # FleetDM's native SSO is SAML 2.0, not OIDC. The UDS Package CR
-  # spec.sso[].protocol enum is openid-connect | saml (packages.uds.dev
-  # v1alpha1). This provisions a Keycloak SAML client. The operator writes
-  # samlIdpCertificate into the generated secret. FleetDM still needs to be
-  # pointed at Keycloak's SAML IdP (metadata / cert / entity ID) in its own
-  # settings.
-  # https://docs.defenseunicorns.com/core/how-to-guides/identity-and-authorization/register-and-customize-sso-clients/
+  # FleetDM's native SSO is SAML 2.0, not OIDC. The Package CR (uds.dev/v1alpha1)
+  # registers a Keycloak SAML client. SAML settings belong in attributes, not as
+  # top-level fields. The operator writes samlIdpCertificate into the generated
+  # secret via secretConfig. FleetDM still needs its own SAML settings pointed
+  # at Keycloak (IdP SSO URL, realm entity ID, and the cert from this secret).
+  # Do not set enableAuthserviceSelector - Authservice is OIDC-only.
+  # https://docs.defenseunicorns.com/core/main/how-to-guides/identity--authorization/register-and-customize-sso-clients/
   sso:
     - name: FleetDM Login
+      clientId: uds-fleetdm
       protocol: saml
-      # Keycloak uses clientId as the SAML entity ID. Match this in FleetDM.
-      clientId: "https://fleet.{{ .Values.domain }}"
-      secretName: {{ .Values.sso.secretName }}
       redirectUris:
         - "https://fleet.{{ .Values.domain }}/api/v1/fleet/sso/callback"
       attributes:
-        # FleetDM typically does not sign SAML AuthnRequests.
-        saml.client.signature: "false"
         saml_assertion_consumer_url_post: "https://fleet.{{ .Values.domain }}/api/v1/fleet/sso/callback"
         # Keycloak's "email" value is the emailAddress NameID format.
         saml_name_id_format: "email"
-      secretTemplate:
-        SAML_IDP_CERTIFICATE: "clientField(samlIdpCertificate)"
-        SAML_ENTITY_ID: "clientField(clientId)"
-        SAML_ACS_URL: "https://fleet.{{ .Values.domain }}/api/v1/fleet/sso/callback"
-        SAML_IDP_SSO_URL: "https://sso.{{ .Values.domain }}/realms/uds/protocol/saml"
+        # FleetDM typically does not sign SAML AuthnRequests.
+        saml.client.signature: "false"
+        # Keycloak signs assertions; FleetDM validates them with samlIdpCertificate.
+        saml.assertion.signature: "true"
+      secretConfig:
+        name: {{ .Values.sso.secretName }}
+        labels:
+          uds.dev/pod-reload: "true"
+        annotations:
+          uds.dev/pod-reload-selector: "app=fleet"
+        template:
+          SAML_IDP_CERTIFICATE: "clientField(samlIdpCertificate)"
+          SAML_CLIENT_ID: "clientField(clientId)"
+          SAML_SP_ENTITY_ID: "clientField(clientId)"
+          SAML_ACS_URL: "https://fleet.{{ .Values.domain }}/api/v1/fleet/sso/callback"
+          SAML_IDP_SSO_URL: "https://sso.{{ .Values.domain }}/realms/uds/protocol/saml"
+          SAML_IDP_ENTITY_ID: "https://sso.{{ .Values.domain }}/realms/uds"
+          SAML_IDP_METADATA_URL: "https://sso.{{ .Values.domain }}/realms/uds/protocol/saml/descriptor"
   {{- end }}
   {{- if .Values.monitoring.enabled }}
   # FleetDM serves Prometheus metrics at GET /metrics on the same HTTP listen

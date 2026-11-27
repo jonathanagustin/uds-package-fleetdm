@@ -20,12 +20,16 @@ hostName: "fleet.uds.dev"
 
 sso:
   # Provisions a Keycloak SAML 2.0 client via the UDS Package CR
-  # (spec.sso[].protocol: saml). FleetDM does not speak OIDC. Off by default
-  # because FleetDM still needs its own SAML IdP settings (entity ID, ACS
+  # (spec.sso[].protocol: saml, clientId uds-fleetdm, SAML settings in
+  # attributes, credentials via secretConfig). FleetDM does not speak OIDC.
+  # Off by default because FleetDM still needs its own SAML IdP settings:
+  # SP entity ID uds-fleetdm, ACS
   # https://fleet.<domain>/api/v1/fleet/sso/callback, IdP SSO URL
-  # https://sso.<domain>/realms/uds/protocol/saml, and the IdP cert from the
-  # generated secret).
+  # https://sso.<domain>/realms/uds/protocol/saml, IdP entity ID
+  # https://sso.<domain>/realms/uds, and the IdP cert from the generated
+  # secret (default name fleet-sso).
   enabled: false
+  # Kubernetes Secret name used as secretConfig.name in the Package CR.
   secretName: fleet-sso
 
 monitoring:
