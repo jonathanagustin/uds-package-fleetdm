@@ -8,8 +8,8 @@
 # Authored for Zarf v1 / schema zarf.dev/v1beta1 (minimum Zarf 1.0.0).
 # https://docs.zarf.dev/best-practices/v1alpha1-to-v1beta1/
 #
-# Do not run `uds create` / `zarf` / deploy until the image-tag and chart-ref
-# TODOs below are finalized.
+# Do not run `uds create` / deploy until remaining Work In Progress items
+# (chart-ref confirmation, secrets, license) are resolved. See README.
 apiVersion: zarf.dev/v1beta1
 kind: ZarfPackageConfig
 metadata:
@@ -53,20 +53,21 @@ components:
       - name: fleet
         valuesFiles:
           - path: values/upstream-values.yaml
-    # TODO: finalize this list (and tags) by running `uds zarf dev find-images`
-    # before the first `uds create`. The FleetDM Helm chart also pulls subchart
-    # images (MySQL, Valkey) whose exact tags can change with chart versions.
+    # Images taken from official Fleet Helm chart v7.0.34 (appVersion v4.96.0)
+    # and its packaged subcharts (mysql 1.0.0, valkey 0.9.3). `uds zarf dev
+    # find-images` could not be used: the available uds-cli (v0.40.0 / Zarf
+    # v0.88.0) cannot lint this v1beta1 package. Tags were read from the
+    # published chart tarball https://fleetdm.github.io/fleet/charts/fleet-v7.0.34.tgz.
+    # Not listed (disabled in this small-dev values set): GKE Cloud SQL proxy
+    # and the Valkey redis_exporter sidecar (valkey.metrics.enabled: false).
     images:
-      # TODO: confirm against the FleetDM Helm chart's imageTag / appVersion.
-      # Chart v7.0.34 currently ships appVersion v4.96.0.
+      # values.yaml imageRepository / imageTag, also Chart.yaml appVersion
       - name: fleetdm/fleet:v4.96.0
-      # In-tree MySQL subchart default is mysql:8.4 (confirm with find-images).
-      # https://github.com/fleetdm/fleet/tree/main/charts/fleet/charts/mysql
+      # charts/mysql/values.yaml image.repository / image.tag
       - name: mysql:8.4
-      # TODO: confirm the exact tag pulled by the Valkey Helm chart version
-      # pinned in FleetDM's Chart.yaml (currently valkey 0.9.3).
-      # Official image is valkey/valkey. This tag is a placeholder.
-      - name: valkey/valkey:8
+      # Valkey chart 0.9.3: image.tag is empty, so the rendered tag is
+      # Chart.AppVersion 9.0.1. Registry defaults to docker.io.
+      - name: docker.io/valkey/valkey:9.0.1
 
   - name: fleetdm
     description: "Deploy FleetDM (fleetdm.com) from the official Helm chart and images (unicorn flavor placeholder)"
@@ -80,9 +81,7 @@ components:
         valuesFiles:
           - path: values/unicorn-values.yaml
     # Same official images as upstream until a hardened unicorn rebuild exists.
-    # TODO: replace with unicorn-rebuilt images if/when this is donated.
     images:
-      # TODO: confirm with `uds zarf dev find-images`.
       - name: fleetdm/fleet:v4.96.0
       - name: mysql:8.4
-      - name: valkey/valkey:8
+      - name: docker.io/valkey/valkey:9.0.1

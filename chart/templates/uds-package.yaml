@@ -17,22 +17,38 @@ spec:
       annotations:
         uds.dev/pod-reload-selector: "app=fleet"
   {{- if .Values.sso.enabled }}
+  # FleetDM's native SSO is SAML 2.0, not OIDC. The UDS Package CR
+  # spec.sso[].protocol enum is openid-connect | saml (packages.uds.dev
+  # v1alpha1). This provisions a Keycloak SAML client. The operator writes
+  # samlIdpCertificate into the generated secret. FleetDM still needs to be
+  # pointed at Keycloak's SAML IdP (metadata / cert / entity ID) in its own
+  # settings.
+  # https://docs.defenseunicorns.com/core/how-to-guides/identity-and-authorization/register-and-customize-sso-clients/
   sso:
     - name: FleetDM Login
-      protocol: openid-connect
-      clientId: uds-fleetdm
+      protocol: saml
+      # Keycloak uses clientId as the SAML entity ID. Match this in FleetDM.
+      clientId: "https://fleet.{{ .Values.domain }}"
       secretName: {{ .Values.sso.secretName }}
       redirectUris:
-        - "https://fleet.{{ .Values.domain }}/callback"
-        - "https://fleet.{{ .Values.domain }}"
+        - "https://fleet.{{ .Values.domain }}/api/v1/fleet/sso/callback"
+      attributes:
+        # FleetDM typically does not sign SAML AuthnRequests.
+        saml.client.signature: "false"
+        saml_assertion_consumer_url_post: "https://fleet.{{ .Values.domain }}/api/v1/fleet/sso/callback"
+        # Keycloak's "email" value is the emailAddress NameID format.
+        saml_name_id_format: "email"
       secretTemplate:
-        KEYCLOAK_URL: "https://sso.{{ .Values.domain }}/realms/uds"
-        KEYCLOAK_CLIENT_ID: "clientField(clientId)"
-        KEYCLOAK_CLIENT_SECRET: "clientField(secret)"
-        APP_CALLBACK_URL: "https://fleet.{{ .Values.domain }}/callback"
+        SAML_IDP_CERTIFICATE: "clientField(samlIdpCertificate)"
+        SAML_ENTITY_ID: "clientField(clientId)"
+        SAML_ACS_URL: "https://fleet.{{ .Values.domain }}/api/v1/fleet/sso/callback"
+        SAML_IDP_SSO_URL: "https://sso.{{ .Values.domain }}/realms/uds/protocol/saml"
   {{- end }}
   {{- if .Values.monitoring.enabled }}
-  # TODO: confirm selector, portName, and path against the running FleetDM Service.
+  # FleetDM serves Prometheus metrics at GET /metrics on the same HTTP listen
+  # port as the UI (default 8080). The endpoint is not mounted unless
+  # Prometheus basic auth is configured or prometheus.basic_auth.disable is
+  # true (see FLEET_PROMETHEUS_BASIC_AUTH_DISABLE in values.yaml).
   monitor:
     - selector:
         {{- toYaml .Values.fleet.selector | nindent 8 }}
@@ -40,7 +56,7 @@ spec:
       portName: {{ .Values.monitoring.portName }}
       path: {{ .Values.monitoring.path }}
       kind: ServiceMonitor
-      description: FleetDM health / metrics scrape (placeholder)
+      description: FleetDM Prometheus metrics scrape
   {{- end }}
 
   network:
@@ -57,8 +73,9 @@ spec:
         port: {{ .Values.fleet.listenPort }}
         uptime:
           checks:
+            # Uptime stays on the liveness path, not the metrics scrape path.
             paths:
-              - {{ .Values.monitoring.path | default "/healthz" }}
+              - /healthz
 
     allow:
       - direction: Ingress
@@ -83,7 +100,7 @@ spec:
         selector:
           {{- toYaml .Values.fleet.selector | nindent 10 }}
         port: 8080
-        description: "Keycloak OIDC backend (operator only generates for Authservice clients)"
+        description: "Keycloak SAML IdP backend (operator only generates for Authservice clients)"
 
       - direction: Egress
         remoteNamespace: istio-tenant-gateway
@@ -92,7 +109,7 @@ spec:
         selector:
           {{- toYaml .Values.fleet.selector | nindent 10 }}
         port: 443
-        description: "Keycloak via tenant gateway for OIDC issuer (operator only generates for Authservice clients)"
+        description: "Keycloak via tenant gateway for SAML IdP metadata (operator only generates for Authservice clients)"
       {{- end }}
 
       # Custom rules for unanticipated scenarios

@@ -19,14 +19,19 @@ domain: "uds.dev"
 hostName: "fleet.uds.dev"
 
 sso:
-  # TODO: validate FleetDM OIDC against UDS Core Keycloak before enabling.
+  # Provisions a Keycloak SAML 2.0 client via the UDS Package CR
+  # (spec.sso[].protocol: saml). FleetDM does not speak OIDC. Off by default
+  # because FleetDM still needs its own SAML IdP settings (entity ID, ACS
+  # https://fleet.<domain>/api/v1/fleet/sso/callback, IdP SSO URL
+  # https://sso.<domain>/realms/uds/protocol/saml, and the IdP cert from the
+  # generated secret).
   enabled: false
   secretName: fleet-sso
 
 monitoring:
   enabled: true
-  # TODO: confirm the best scrape path; /metrics may be preferable if reachable.
-  path: /healthz
+  # FleetDM Prometheus endpoint on the same HTTP listen port (8080).
+  path: /metrics
   portName: http
 
 # Used by the uds-fleet-config chart and (for listenPort) the FleetDM Helm chart.
@@ -132,5 +137,10 @@ envsFrom:
 
 environments:
   FLEET_SERVER_PRIVATE_KEY: ""
+  # FleetDM does not mount GET /metrics unless basic-auth credentials are set
+  # or prometheus.basic_auth.disable is true (cmd/fleet/serve.go in v4.96.0).
+  # Enable unauthenticated /metrics so the in-cluster ServiceMonitor can
+  # scrape. For production, prefer basic auth and a scrape secret instead.
+  FLEET_PROMETHEUS_BASIC_AUTH_DISABLE: "true"
 
 additionalNetworkAllow: []

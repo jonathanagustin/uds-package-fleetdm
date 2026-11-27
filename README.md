@@ -20,7 +20,7 @@ This repository should aim to provide functional examples of the following:
 * **Configuration:** [Package values](docs/configuration.md#bundle-values) and [UDS Config chart templates](chart/templates/).
 * **Networking & Security:** [Istio Virtual Service and Network Policy](docs/networking-patterns.md) creation, publishing the app on the tenant gateway at `https://fleet.<domain>`.
 * **Observability:** [Prometheus](docs/configuration.md#uds-config-chart-values) ServiceMonitor integration.
-* **Authentication:** Optional [Keycloak SSO](docs/configuration.md#uds-config-chart-values) configuration (disabled by default).
+* **Authentication:** Optional [Keycloak SAML SSO](docs/configuration.md#uds-config-chart-values) configuration (disabled by default; FleetDM's native SSO is SAML 2.0).
 * **Certificate Trust:** [UDS Core trust bundle](docs/configuration.md#trust-bundle) wiring for custom CAs, including private or DoD PKI.
 
 The bundled database and cache are for dev and test only. For production, disable the subcharts and point FleetDM at managed MySQL and Redis/Valkey.
@@ -69,10 +69,10 @@ The commands above are documented for later use and were not executed as part of
 
 Please resolve the following before the first `uds create`:
 
-* **Image Tags:** The scaffold uses `fleetdm/fleet:v4.96.0` (the `appVersion` from Helm chart `v7.0.34` at the time of writing) and `mysql:8.4` (the in-tree subchart default). The Valkey tag `valkey/valkey:8` is a placeholder; FleetDM currently pins Valkey chart `0.9.3`. Confirm all three with `uds zarf dev find-images`.
+* **Image Tags:** Resolved from official Fleet Helm chart `v7.0.34` (and its mysql 1.0.0 / valkey 0.9.3 subcharts): `fleetdm/fleet:v4.96.0`, `mysql:8.4`, and `docker.io/valkey/valkey:9.0.1`. Re-confirm with `uds zarf dev find-images` (needs Zarf >= 1.0.0) if you bump the chart.
 * **Helm Chart Ref:** Confirm that Zarf can pull the official chart from `https://fleetdm.github.io/fleet/charts`. No official OCI chart ref was found; the documented install is this Helm repo. Chart `v7.0.34` was the latest in that index as of this change.
 * **Secrets:** Supply `mysql.auth.password`, `mysql.auth.rootPassword`, and `fleet.serverPrivateKey` (needed for macOS MDM) at deploy time. Do not commit real secrets.
-* **Networking and SSO:** Confirm the monitor path (`/healthz` vs `/metrics`), validate optional Keycloak SSO before enabling it, and tighten the Package CR's `Anywhere:443` egress for production.
+* **Networking and SSO:** The ServiceMonitor scrapes `/metrics` on port 8080; `/metrics` is enabled for this small-dev default via `FLEET_PROMETHEUS_BASIC_AUTH_DISABLE=true` (FleetDM leaves the endpoint unmounted otherwise). Optional SSO provisions a Keycloak SAML client, not OIDC. When enabling `sso.enabled`, also configure FleetDM's SAML settings against Keycloak (`https://sso.<domain>/realms/uds/protocol/saml` and the generated `samlIdpCertificate`). Tighten the Package CR's `Anywhere:443` egress for production.
 * **Unicorn Flavor:** The `unicorn` flavor currently uses the same official images as `upstream`. Replace those if a hardened rebuild is added.
 * **License:** Confirm license and ownership before donating to `uds-packages`. This fork still carries the upstream reference-package license.
 

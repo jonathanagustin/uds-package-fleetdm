@@ -4,8 +4,8 @@
 # Flavor overlay for `upstream` (official FleetDM images).
 # Merged onto the `fleet` Helm chart (see the root zarf.yaml component).
 #
-# TODO: keep imageTag in sync with the Helm chart appVersion / imageTag
-# and with the image list in zarf.yaml. Current chart v7.0.34 uses v4.96.0.
+# Keep imageTag in sync with the Helm chart appVersion / imageTag and with
+# the image list in zarf.yaml. Chart v7.0.34 uses v4.96.0.
 
 imageRepository: fleetdm/fleet
 imageTag: v4.96.0

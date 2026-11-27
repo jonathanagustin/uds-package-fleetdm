@@ -7,12 +7,15 @@
 domain: "uds.dev"
 
 sso:
+  # Provisions a Keycloak SAML client (FleetDM SSO is SAML 2.0, not OIDC).
+  # Off by default; also configure FleetDM's SAML settings when enabling.
   enabled: false
   secretName: fleet-sso
 
 monitoring:
   enabled: true
-  path: /healthz
+  # Prometheus scrape path. FleetDM serves /metrics on listenPort (8080).
+  path: /metrics
   portName: http
 
 fleet:

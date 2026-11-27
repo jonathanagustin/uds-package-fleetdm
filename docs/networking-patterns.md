@@ -36,7 +36,7 @@ spec:
 
 ## Non-authservice SSO
 
-Applications that handle OIDC natively (not through authservice) need to add the Keycloak network rules manually. The operator only generates these automatically for authservice clients. This package includes those rules only when `sso.enabled` is true (it is false by default).
+Applications that handle SAML or OIDC natively (not through authservice) need to add the Keycloak network rules manually. The operator only generates these automatically for authservice clients. This package includes those rules only when `sso.enabled` is true (it is false by default). FleetDM uses SAML against Keycloak, not OIDC.
 
 ```yaml
 # chart/templates/uds-package.yaml
@@ -49,9 +49,9 @@ allow:
     selector:
       app: fleet
     port: 8080
-    description: "Keycloak OIDC backend"
+    description: "Keycloak SAML IdP backend"
 
-  # Keycloak issuer URL resolves through the tenant gateway, not directly
+  # Keycloak SAML IdP metadata URL resolves through the tenant gateway, not directly
   - direction: Egress
     remoteNamespace: istio-tenant-gateway
     remoteSelector:
@@ -59,7 +59,7 @@ allow:
     selector:
       app: fleet
     port: 443
-    description: "Keycloak via tenant gateway for OIDC issuer"
+    description: "Keycloak via tenant gateway for SAML IdP metadata"
 ```
 
 ## External egress

@@ -45,8 +45,8 @@ MySQL passwords and `fleet.serverPrivateKey` are not set in the test bundle valu
 | --- | --- |
 | `domain` | Base domain. FleetDM is exposed at `https://fleet.<domain>`. |
 | `hostName` | Hostname the FleetDM server itself uses. Keep in sync with `domain`. |
-| `sso.enabled` | Optional Keycloak SSO via the Package CR. Off by default; validate before enabling. |
-| `monitoring.enabled` / `path` | ServiceMonitor scrape. Path defaults to `/healthz` (TODO: confirm vs `/metrics`). |
+| `sso.enabled` | Optional Keycloak SAML client via the Package CR (FleetDM SSO is SAML 2.0, not OIDC). Off by default. Enabling creates the client and a secret with `samlIdpCertificate`; still configure FleetDM's SAML settings against Keycloak (`https://sso.<domain>/realms/uds/protocol/saml`, entity ID `https://fleet.<domain>`, ACS `https://fleet.<domain>/api/v1/fleet/sso/callback`). |
+| `monitoring.enabled` / `path` | ServiceMonitor scrape. Path is `/metrics` on port 8080. FleetDM only mounts `/metrics` when Prometheus basic auth is set or `FLEET_PROMETHEUS_BASIC_AUTH_DISABLE=true` (set in this package's small-dev defaults). Uptime checks stay on `/healthz`. |
 | `fleet.listenPort` / `serviceName` / `selector` | Must match the official chart's Service (`fleet` / `app: fleet` / port 8080). |
 | `fleet.serverPrivateKey` | `FLEET_SERVER_PRIVATE_KEY`. Required for macOS MDM. |
 | `mysql` / `database` / `redis` / `valkey` / `cache` | Bundled MySQL + Valkey for small-dev. Disable and point at managed services for production. |
