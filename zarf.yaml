@@ -22,9 +22,9 @@ metadata:
   # https://docs.defenseunicorns.com/core/main/concepts/configuration-and-packaging/package-metadata/
   annotations:
     dev.uds.title: "FleetDM"
-    dev.uds.categories: "Device Management, Security"
-    dev.uds.tagline: "Open-source FleetDM device management from fleetdm.com, powered by osquery"
-    dev.uds.keywords: "FleetDM, fleetdm, Fleet, osquery, MDM, device management, endpoint"
+    dev.uds.categories: "Security, IT Management, Observability"
+    dev.uds.tagline: "Osquery-based device management and observability"
+    dev.uds.keywords: "FleetDM, osquery, MDM, device management, observability, endpoint, SAML"
 
 values:
   files:

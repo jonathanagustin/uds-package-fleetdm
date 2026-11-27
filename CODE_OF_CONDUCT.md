@@ -59,8 +59,10 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-pepr-dev-private@googlegroups.com.
+reported to the community leaders responsible for enforcement by opening
+an issue in this repository, or a private report to the maintainers.
+TODO: replace this with a dedicated enforcement contact before donation
+to `uds-packages`.
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
