@@ -9,47 +9,34 @@ UDS packages declare their networking in a `Package` CR. The UDS Operator transl
 
 A typical UDS package network block covers three concerns: exposing the application through a gateway, scoped intra-namespace communication, and egress to its dependencies.
 
+This package exposes fleetdm on the tenant gateway at `https://fleet.<domain>` and uses IntraNamespace allow rules for the bundled MySQL and Valkey subcharts (they run in the `fleet` namespace).
+
 ```yaml
 # chart/templates/uds-package.yaml
 spec:
   network:
-
+    serviceMesh:
+      mode: ambient
     expose:
-      - service: reference-package
+      - service: fleet
         selector:
-          app: reference-package
-        gateway: tenant                    
-        host: reference-package            # resolves to reference-package.<domain>
+          app: fleet
+        gateway: tenant
+        host: fleet                    # resolves to fleet.<domain>
         port: 8080
 
     allow:
-      # Intra-namespace — scoped to known pod labels where possible
       - direction: Ingress
-        selector:
-          app: reference-package
-        remoteSelector:
-          app: reference-package
+        remoteGenerated: IntraNamespace
 
       - direction: Egress
-        selector:
-          app: reference-package
-        remoteSelector:
-          app: reference-package
-
-      # Cross-namespace — scoped to the target namespace and pod selector
-      - direction: Egress
-        selector:
-          app: reference-package
-        remoteNamespace: postgres
-        remoteSelector:
-          cluster-name: pg-cluster
-        port: 5432
-        description: "Postgres database"
+        remoteGenerated: IntraNamespace
+        description: fleetdm to bundled MySQL and Valkey in the fleet namespace
 ```
 
 ## Non-authservice SSO
 
-Applications that handle OIDC natively (not through authservice) need to add the Keycloak network rules manually. The operator only generates these automatically for authservice clients.
+Applications that handle OIDC natively (not through authservice) need to add the Keycloak network rules manually. The operator only generates these automatically for authservice clients. This package includes those rules only when `sso.enabled` is true (it is false by default).
 
 ```yaml
 # chart/templates/uds-package.yaml
@@ -60,7 +47,7 @@ allow:
     remoteSelector:
       app.kubernetes.io/name: keycloak
     selector:
-      app: reference-package
+      app: fleet
     port: 8080
     description: "Keycloak OIDC backend"
 
@@ -70,7 +57,7 @@ allow:
     remoteSelector:
       app: tenant-ingressgateway
     selector:
-      app: reference-package
+      app: fleet
     port: 443
     description: "Keycloak via tenant gateway for OIDC issuer"
 ```
@@ -84,40 +71,13 @@ To reach a known external host, use `remoteHost`. Each host requires its own ent
 allow:
   - direction: Egress
     selector:
-      app: reference-package
+      app: fleet
     remoteHost: api.example.com        # exact hostname - wildcards are not supported
     port: 443
     description: "External API"
 ```
 
-## Internal vs. external dependency toggle
-
-Packages that support both in-cluster and external dependencies use a values flag with a Helm conditional to switch between a scoped rule and an unrestricted one:
-
-```yaml
-# chart/templates/uds-package.yaml
-allow:
-  - direction: Egress
-    selector:
-      app: reference-package
-    {{- if .Values.postgres.internal }}
-    remoteNamespace: {{ .Values.postgres.namespace | quote }}
-    remoteSelector:
-      {{ .Values.postgres.selector | toYaml | nindent 10 }}
-    port: {{ .Values.postgres.port }}
-    {{- else }}
-    remoteGenerated: Anywhere
-    {{- end }}
-    description: "Postgres database"
-```
-
-Bundle deployers toggle this via the config chart:
-
-```yaml
-# bundle/values/reference-package.yaml
-postgres:
-  internal: false
-```
+This scaffold currently includes a temporary `remoteGenerated: Anywhere` rule on port 443 for optional fleetdm vulnerability feeds and integrations. That is broader than `remoteHost`. TODO: tighten it for production.
 
 > [!IMPORTANT]
 > `remoteGenerated: Anywhere` opens unrestricted egress. Prefer a specific `remoteHost` or scoped `remoteNamespace` rule wherever the target is known.
@@ -127,11 +87,11 @@ postgres:
 Packages expose an `additionalNetworkAllow` key so deployers can inject rules for integrations not known at package-authoring time:
 
 ```yaml
-# bundle/values/reference-package.yaml
+# bundle/values/fleetdm.yaml
 additionalNetworkAllow:
   - direction: Egress
     selector:
-      app: reference-package
+      app: fleet
     remoteNamespace: my-service
     remoteSelector:
       app: my-service
