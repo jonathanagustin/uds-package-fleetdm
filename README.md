@@ -1,101 +1,97 @@
-# uds-package-fleetdm
+# UDS fleetdm Package
 
-WIP UDS package that wraps [fleetdm](https://fleetdm.com) (the osquery-based device management tool at fleetdm.com) so it can be delivered to a Kubernetes cluster with [UDS](https://docs.defenseunicorns.com/) and [Zarf](https://docs.zarf.dev/).
+This repository packages [fleetdm](https://fleetdm.com) (the osquery-based device management tool at fleetdm.com) as a well-structured UDS Package for Kubernetes.
 
-This repository is a **fork** of the official [uds-packages/reference-package](https://github.com/uds-packages/reference-package) template, adapted for fleetdm.
+This repository is a fork of the official [uds-packages/reference-package](https://github.com/uds-packages/reference-package) template, adapted for fleetdm. It can be referenced alongside the [UDS Documentation](https://docs.defenseunicorns.com/).
 
-This is **not** [UDS Fleet](https://defenseunicorns.com/platform/uds-fleet/), Defense Unicorns' edge-deployment product. The two share a name and nothing else. This repository packages fleetdm.com's Fleet.
+This is not [UDS Fleet](https://defenseunicorns.com/platform/uds-fleet/), Defense Unicorns' edge-deployment product. The two share a name and nothing else. This repository packages fleetdm.com's Fleet.
 
-**This repository is a work-in-progress candidate for donation to the [uds-packages](https://github.com/uds-packages) org.** It has been scaffolded only: no `uds create`, `zarf`, or deploy has been run.
+> [!NOTE]
+> **This repository is a work-in-progress candidate for donation to the [uds-packages](https://github.com/uds-packages) org.** It has been scaffolded only: no `uds create`, `zarf`, or deploy has been run. The package targets Zarf v1 / schema `zarf.dev/v1beta1` (minimum Zarf 1.0.0).
 
-This package is authored for **Zarf v1 / schema `zarf.dev/v1beta1`**, with a minimum Zarf version of **1.0.0** (`build.versionRequirements`). See [Migrating from v1alpha1 to v1beta1](https://docs.zarf.dev/best-practices/v1alpha1-to-v1beta1/) and [Variables to Values](https://docs.zarf.dev/best-practices/variables-to-values/). Create and deploy require a Zarf or uds-cli that understands v1beta1.
+The Zarf package, GitHub repo, and bundle are named `fleetdm` so they are not confused with UDS Fleet. Kubernetes resource names stay `fleet` (namespace, Helm release, and Services such as `fleet-mysql` and `fleet-valkey`) because that is what fleetdm's official chart expects.
 
-Kubernetes resource names stay `fleet` (namespace, Helm release, Services such as `fleet-mysql` and `fleet-valkey`) because that is what fleetdm's official chart expects. The Zarf package, GitHub repo, and bundle are named `fleetdm` so they are not confused with UDS Fleet.
+## What This Demonstrates
 
-## What this package deploys
+This repository should aim to provide functional examples of the following:
 
-On a UDS-capable Kubernetes cluster (for example a local [uds-k3d](https://github.com/defenseunicorns/uds-k3d) cluster already running UDS Core), this package:
+* **Official Helm Chart:** Deploys the [fleetdm Helm chart](https://github.com/fleetdm/fleet/tree/main/charts/fleet) into the `fleet` namespace, with the chart's bundled MySQL 8 and Valkey subcharts enabled for a small single-node / dev install. See [Deploy Fleet on Kubernetes](https://fleetdm.com/guides/deploy-fleet-on-kubernetes).
+* **Bundle Integration:** Packaging the application into a [UDS Bundle](bundle/bundle.uds.hcl).
+* **Configuration:** [Package values](docs/configuration.md#bundle-values) and [UDS Config chart templates](chart/templates/).
+* **Networking & Security:** [Istio Virtual Service and Network Policy](docs/networking-patterns.md) creation, publishing the app on the tenant gateway at `https://fleet.<domain>`.
+* **Observability:** [Prometheus](docs/configuration.md#uds-config-chart-values) ServiceMonitor integration.
+* **Authentication:** Optional [Keycloak SSO](docs/configuration.md#uds-config-chart-values) configuration (disabled by default).
+* **Certificate Trust:** [UDS Core trust bundle](docs/configuration.md#trust-bundle) wiring for custom CAs, including private or DoD PKI.
 
-1. Deploys a local **UDS Package** config chart (`chart/`) that publishes fleetdm on the tenant gateway at `https://fleet.<domain>` and sets baseline network policy plus a monitor placeholder.
-2. Deploys the official **fleetdm Helm chart** into the `fleet` namespace, with the chart's bundled **MySQL 8** and **Valkey** (Redis-compatible) subcharts enabled for a small single-node / dev install.
-
-The bundled database and cache are for dev and test only. For production, disable the subcharts and point fleetdm at managed MySQL and Redis/Valkey. See [Deploy Fleet on Kubernetes](https://fleetdm.com/guides/deploy-fleet-on-kubernetes).
+The bundled database and cache are for dev and test only. For production, disable the subcharts and point fleetdm at managed MySQL and Redis/Valkey.
 
 ## Prerequisites
 
-This package is designed to be deployed on top of [UDS Core](https://github.com/defenseunicorns/uds-core). You need [uds-cli](https://github.com/defenseunicorns/uds-cli?tab=readme-ov-file#install) with Zarf >= 1.0.0.
+This package is designed to be deployed on top of [UDS Core](https://github.com/defenseunicorns/uds-core). Please ensure the following dependencies are configured prior to deployment:
 
-* **MySQL and Valkey:** the small-dev defaults use the official chart's bundled subcharts. You do not need the `postgres-operator` or `minio-operator` packages the upstream reference-package test bundle includes.
-* **Monitoring:** to exercise the ServiceMonitor, install a UDS Core bundle that includes monitoring (for example `k3d-core-demo`) rather than `k3d-core-slim-dev`.
+* **uds-cli and Zarf:** Local development requires [uds-cli](https://github.com/defenseunicorns/uds-cli?tab=readme-ov-file#install) with Zarf >= 1.0.0, which understands `zarf.dev/v1beta1`.
+* **MySQL and Valkey:** The small-dev defaults use the official chart's bundled subcharts. You do not need the `postgres-operator` or `minio-operator` packages included in the upstream reference-package test bundle.
+* **Monitoring:** To successfully demonstrate the monitoring features, you will need to install the `k3d-core-demo` bundle rather than the `k3d-core-slim-dev` bundle.
 
 > [!TIP]
-> `uds run default` stands up the k3d test cluster via the shared [uds-common](https://github.com/defenseunicorns/uds-common) setup tasks, then creates and deploys this package. Do not run that until the TODOs below are resolved.
+> `k3d-core-demo` is set as the default k3d bundle if you run `uds run default` in the root directory.
+
+Do not run the Quick Start commands until the [Work In Progress](#work-in-progress) items below are resolved.
 
 ## Quick Start
-
 ### UDS Tasks (for local dev and CI)
 
-The UDS / Maru tasks are in `tasks.yaml`. List them with `uds run --list`.
+*For local dev, this requires you install [uds-cli](https://github.com/defenseunicorns/uds-cli?tab=readme-ov-file#install)
 
+The UDS Tasks can be found in the `tasks.yaml`
+> [!TIP]
+> To get a list of tasks to run you can use `uds run --list`!
 ### Deployment
-
-These commands are documented here and in `tasks.yaml` but were **not executed** in this scaffold. Before the first create, finish the [human TODOs](#todos-a-human-must-finalize).
-
 #### If you already have UDS Core installed
 
+This will create the package, create the test-bundle, then deploy in the k3d cluster.
 ```bash
 uds run dev
 ```
 
-This creates the package, creates the test bundle, and deploys it to the current cluster.
-
 #### If you do not have UDS Core installed
 
+This will stand up the k3d cluster, create the package, create the test-bundle, then deploy in the k3d cluster.
 ```bash
 uds run default
 ```
-
-This stands up the k3d cluster, creates the package, creates the test bundle, and deploys it.
-
-You can also deploy the package tarball directly with package values:
-
-```bash
-uds zarf package deploy zarf-package-fleetdm-*.tar.zst --values /path/to/private-values.yaml --confirm
-```
-
-Do not commit real secrets. Supply `mysql.auth.password`, `mysql.auth.rootPassword`, and (for MDM) `fleet.serverPrivateKey` at deploy time.
-
 #### Access the WebUI
+Once the app is deployed, it can be accessed in the web browser at https://fleet.uds.dev
 
-Once deployed, fleetdm should be reachable at `https://fleet.uds.dev` (or `https://fleet.<domain>`).
+The commands above are documented for later use and were not executed as part of this scaffold. Deploy-time secrets (`mysql.auth.password`, `mysql.auth.rootPassword`, and, for MDM, `fleet.serverPrivateKey`) must be supplied via a private values file or `--set-values`. Do not commit real secrets.
 
-## TODOs a human must finalize
+## Work In Progress
 
-- Exact fleetdm container image tag (scaffold uses `fleetdm/fleet:v4.96.0`, the `appVersion` from Helm chart `v7.0.34` at the time of writing). Confirm with `uds zarf dev find-images`.
-- Exact fleetdm Helm chart version and that Zarf can pull it from `https://fleetdm.github.io/fleet/charts` (no official OCI chart ref was found; the documented install is this Helm repo). Chart `v7.0.34` is the latest in that index as of this change.
-- Exact Valkey image tag pulled by the chart's Valkey subchart (fleetdm currently pins Valkey chart `0.9.3`). `valkey/valkey:8` is a placeholder. Run `uds zarf dev find-images`.
-- MySQL image tag (`mysql:8.4` matches the in-tree subchart default; still confirm with find-images).
-- Deploy-time secrets: `mysql.auth.password`, `mysql.auth.rootPassword`, and `fleet.serverPrivateKey` (needed for macOS MDM).
-- Monitor path (`/healthz` vs `/metrics`), optional Keycloak SSO, and tightening the Package CR's `Anywhere:443` egress.
-- The `unicorn` flavor currently uses the same official images as `upstream`. Replace those if a hardened rebuild is added.
-- License and ownership for a future donation to `uds-packages` (this fork still carries the upstream reference-package license). Confirm before donating.
+Please resolve the following before the first `uds create`:
+
+* **Image Tags:** The scaffold uses `fleetdm/fleet:v4.96.0` (the `appVersion` from Helm chart `v7.0.34` at the time of writing) and `mysql:8.4` (the in-tree subchart default). The Valkey tag `valkey/valkey:8` is a placeholder; fleetdm currently pins Valkey chart `0.9.3`. Confirm all three with `uds zarf dev find-images`.
+* **Helm Chart Ref:** Confirm that Zarf can pull the official chart from `https://fleetdm.github.io/fleet/charts`. No official OCI chart ref was found; the documented install is this Helm repo. Chart `v7.0.34` was the latest in that index as of this change.
+* **Secrets:** Supply `mysql.auth.password`, `mysql.auth.rootPassword`, and `fleet.serverPrivateKey` (needed for macOS MDM) at deploy time. Do not commit real secrets.
+* **Networking and SSO:** Confirm the monitor path (`/healthz` vs `/metrics`), validate optional Keycloak SSO before enabling it, and tighten the Package CR's `Anywhere:443` egress for production.
+* **Unicorn Flavor:** The `unicorn` flavor currently uses the same official images as `upstream`. Replace those if a hardened rebuild is added.
+* **License:** Confirm license and ownership before donating to `uds-packages`. This fork still carries the upstream reference-package license.
 
 ## Releases
 
-No fleetdm package artifacts have been published from this fork yet. The upstream template's releases live in [ghcr.io/uds-packages/reference-package](https://github.com/uds-packages/reference-package/pkgs/container/reference-package).
+No fleetdm package artifacts have been published from this fork yet. The upstream template's released packages can be found in [ghcr](https://github.com/uds-packages/reference-package/pkgs/container/reference-package).
+
+### Verify a Package
+When this package publishes signed artifacts, verify them using [Zarf's Keyless Signing](https://docs.zarf.dev/ref/package-signing/#using-keyless-signing), following the upstream template:
+
+```bash
+uds zarf package verify "oci://ghcr.io/uds-packages/reference-package:0.3.0-uds.2-upstream" \
+  --certificate-identity "https://github.com/uds-packages/reference-package/.github/workflows/release.yaml@refs/heads/main" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+```
+
+For a `unicorn` package, use `oci://ghcr.io/uds-packages/private/reference-package:<VERSION>-unicorn`
+as the package source. Update the OCI path and identity for this fork's releases once they exist.
 
 ## Contributing
 
-Please see the [CONTRIBUTING.md](./CONTRIBUTING.md).
-
-## References
-
-- [Deploy Fleet on Kubernetes](https://fleetdm.com/guides/deploy-fleet-on-kubernetes)
-- [fleetdm Helm chart](https://github.com/fleetdm/fleet/tree/main/charts/fleet)
-- [Create a UDS Package](https://docs.defenseunicorns.com/core/main/how-to-guides/packaging-applications/create-uds-package/)
-- [UDS bundles](https://docs.defenseunicorns.com/core/main/concepts/configuration--packaging/bundles/)
-- [Zarf v1alpha1 to v1beta1](https://docs.zarf.dev/best-practices/v1alpha1-to-v1beta1/)
-- [Zarf Variables to Values](https://docs.zarf.dev/best-practices/variables-to-values/)
-- [Zarf v1beta1 package schema](https://docs.zarf.dev/schema/v1beta1-package/)
-- [uds-packages/reference-package](https://github.com/uds-packages/reference-package)
-- [uds-cli](https://github.com/defenseunicorns/uds-cli)
+Please see the [CONTRIBUTING.md](./CONTRIBUTING.md)
