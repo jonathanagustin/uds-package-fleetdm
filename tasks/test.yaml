@@ -7,10 +7,10 @@ tasks:
       - task: health-check
       - task: ingress
 
-  # Ensure fleetdm deploys successfully and becomes available
+  # Ensure FleetDM deploys successfully and becomes available
   - name: health-check
     actions:
-      - description: fleetdm Health Check
+      - description: FleetDM Health Check
         wait:
           cluster:
             kind: Deployment
@@ -20,11 +20,11 @@ tasks:
 
   - name: ingress
     actions:
-      - description: fleetdm UI Status Check
+      - description: FleetDM UI Status Check
         maxRetries: 30
         cmd: |
           STATUS=$(curl -L -o /dev/null -s -w "%{http_code}\n" https://fleet.uds.dev)
-          echo "fleetdm system status: ${STATUS}"
+          echo "FleetDM system status: ${STATUS}"
           if [ "$STATUS" != "200" ]; then
             sleep 10
             exit 1

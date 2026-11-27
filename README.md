@@ -1,21 +1,21 @@
-# UDS fleetdm Package
+# UDS FleetDM Package
 
-This repository packages [fleetdm](https://fleetdm.com) (the osquery-based device management tool at fleetdm.com) as a well-structured UDS Package for Kubernetes.
+This repository packages [FleetDM](https://fleetdm.com) (the osquery-based device management tool at fleetdm.com) as a well-structured UDS Package for Kubernetes.
 
-This repository is a fork of the official [uds-packages/reference-package](https://github.com/uds-packages/reference-package) template, adapted for fleetdm. It can be referenced alongside the [UDS Documentation](https://docs.defenseunicorns.com/).
+This repository is a fork of the official [uds-packages/reference-package](https://github.com/uds-packages/reference-package) template, adapted for FleetDM. It can be referenced alongside the [UDS Documentation](https://docs.defenseunicorns.com/).
 
-This is not [UDS Fleet](https://defenseunicorns.com/platform/uds-fleet/), Defense Unicorns' edge-deployment product. The two share a name and nothing else. This repository packages fleetdm.com's Fleet.
+This is not [UDS Fleet](https://defenseunicorns.com/platform/uds-fleet/), Defense Unicorns' edge-deployment product. The two share a name and nothing else. This repository packages FleetDM.
 
 > [!NOTE]
 > **This repository is a work-in-progress candidate for donation to the [uds-packages](https://github.com/uds-packages) org.** It has been scaffolded only: no `uds create`, `zarf`, or deploy has been run. The package targets Zarf v1 / schema `zarf.dev/v1beta1` (minimum Zarf 1.0.0).
 
-The Zarf package, GitHub repo, and bundle are named `fleetdm` so they are not confused with UDS Fleet. Kubernetes resource names stay `fleet` (namespace, Helm release, and Services such as `fleet-mysql` and `fleet-valkey`) because that is what fleetdm's official chart expects.
+The Zarf package, GitHub repo, and bundle are named `fleetdm` so they are not confused with UDS Fleet. Kubernetes resource names stay `fleet` (namespace, Helm release, and Services such as `fleet-mysql` and `fleet-valkey`) because that is what FleetDM's official chart expects.
 
 ## What This Demonstrates
 
 This repository should aim to provide functional examples of the following:
 
-* **Official Helm Chart:** Deploys the [fleetdm Helm chart](https://github.com/fleetdm/fleet/tree/main/charts/fleet) into the `fleet` namespace, with the chart's bundled MySQL 8 and Valkey subcharts enabled for a small single-node / dev install. See [Deploy Fleet on Kubernetes](https://fleetdm.com/guides/deploy-fleet-on-kubernetes).
+* **Official Helm Chart:** Deploys the [FleetDM Helm chart](https://github.com/fleetdm/fleet/tree/main/charts/fleet) into the `fleet` namespace, with the chart's bundled MySQL 8 and Valkey subcharts enabled for a small single-node / dev install. See [Deploy Fleet on Kubernetes](https://fleetdm.com/guides/deploy-fleet-on-kubernetes).
 * **Bundle Integration:** Packaging the application into a [UDS Bundle](bundle/bundle.uds.hcl).
 * **Configuration:** [Package values](docs/configuration.md#bundle-values) and [UDS Config chart templates](chart/templates/).
 * **Networking & Security:** [Istio Virtual Service and Network Policy](docs/networking-patterns.md) creation, publishing the app on the tenant gateway at `https://fleet.<domain>`.
@@ -23,7 +23,7 @@ This repository should aim to provide functional examples of the following:
 * **Authentication:** Optional [Keycloak SSO](docs/configuration.md#uds-config-chart-values) configuration (disabled by default).
 * **Certificate Trust:** [UDS Core trust bundle](docs/configuration.md#trust-bundle) wiring for custom CAs, including private or DoD PKI.
 
-The bundled database and cache are for dev and test only. For production, disable the subcharts and point fleetdm at managed MySQL and Redis/Valkey.
+The bundled database and cache are for dev and test only. For production, disable the subcharts and point FleetDM at managed MySQL and Redis/Valkey.
 
 ## Prerequisites
 
@@ -69,7 +69,7 @@ The commands above are documented for later use and were not executed as part of
 
 Please resolve the following before the first `uds create`:
 
-* **Image Tags:** The scaffold uses `fleetdm/fleet:v4.96.0` (the `appVersion` from Helm chart `v7.0.34` at the time of writing) and `mysql:8.4` (the in-tree subchart default). The Valkey tag `valkey/valkey:8` is a placeholder; fleetdm currently pins Valkey chart `0.9.3`. Confirm all three with `uds zarf dev find-images`.
+* **Image Tags:** The scaffold uses `fleetdm/fleet:v4.96.0` (the `appVersion` from Helm chart `v7.0.34` at the time of writing) and `mysql:8.4` (the in-tree subchart default). The Valkey tag `valkey/valkey:8` is a placeholder; FleetDM currently pins Valkey chart `0.9.3`. Confirm all three with `uds zarf dev find-images`.
 * **Helm Chart Ref:** Confirm that Zarf can pull the official chart from `https://fleetdm.github.io/fleet/charts`. No official OCI chart ref was found; the documented install is this Helm repo. Chart `v7.0.34` was the latest in that index as of this change.
 * **Secrets:** Supply `mysql.auth.password`, `mysql.auth.rootPassword`, and `fleet.serverPrivateKey` (needed for macOS MDM) at deploy time. Do not commit real secrets.
 * **Networking and SSO:** Confirm the monitor path (`/healthz` vs `/metrics`), validate optional Keycloak SSO before enabling it, and tighten the Package CR's `Anywhere:443` egress for production.
@@ -78,7 +78,7 @@ Please resolve the following before the first `uds create`:
 
 ## Releases
 
-No fleetdm package artifacts have been published from this fork yet. The upstream template's released packages can be found in [ghcr](https://github.com/uds-packages/reference-package/pkgs/container/reference-package).
+No FleetDM package artifacts have been published from this fork yet. The upstream template's released packages can be found in [ghcr](https://github.com/uds-packages/reference-package/pkgs/container/reference-package).
 
 ### Verify a Package
 When this package publishes signed artifacts, verify them using [Zarf's Keyless Signing](https://docs.zarf.dev/ref/package-signing/#using-keyless-signing), following the upstream template:

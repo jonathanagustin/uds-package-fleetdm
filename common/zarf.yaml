@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
 # yaml-language-server: $schema=https://raw.githubusercontent.com/zarf-dev/zarf/main/zarf.schema.json
-# Shared (flavor-agnostic) component for the fleetdm UDS package.
+# Shared (flavor-agnostic) component for the FleetDM UDS package.
 # v1beta1 imports a ZarfComponentConfig (one component), not a package directory.
 # Paths here are relative to this file (common/).
 # https://docs.zarf.dev/best-practices/v1alpha1-to-v1beta1/#component-imports
@@ -10,7 +10,7 @@ apiVersion: zarf.dev/v1beta1
 kind: ZarfComponentConfig
 metadata:
   name: fleetdm
-  description: "Shared (flavor-agnostic) charts for the fleetdm UDS package"
+  description: "Shared (flavor-agnostic) charts for the FleetDM UDS package"
   version: "dev"
 
 values:
@@ -29,7 +29,7 @@ component:
       values:
         - sourcePath: "."
           targetPath: "."
-    # Official fleetdm Helm chart.
+    # Official FleetDM Helm chart.
     # Documented install is the HTTP Helm repo (no official OCI chart ref found):
     #   helm upgrade --install fleet fleet \
     #     --repo https://fleetdm.github.io/fleet/charts \
@@ -38,7 +38,7 @@ component:
     # https://github.com/fleetdm/fleet/tree/main/charts/fleet
     #
     # TODO: confirm Zarf can pull this HTTP Helm repo + version on `uds create`.
-    # TODO: pin / bump helmRepository.version when updating fleetdm.
+    # TODO: pin / bump helmRepository.version when updating FleetDM.
     # Latest in the Helm index as of this change: chart v7.0.34 (appVersion v4.96.0).
     # The `v` prefix is part of the upstream version string.
     - name: fleet

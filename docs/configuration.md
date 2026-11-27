@@ -1,6 +1,6 @@
 # Configuration
 
-fleetdm is configured using the [official fleetdm Helm chart](https://github.com/fleetdm/fleet/tree/main/charts/fleet) alongside the `uds-fleet-config` UDS config chart. Root [Zarf values](../values.yaml) provide defaults for both charts (mapped with `sourcePath: "."` / `targetPath: "."`). The test bundle supplies additional values through [`values_files`](../bundle/bundle.uds.hcl).
+FleetDM is configured using the [official FleetDM Helm chart](https://github.com/fleetdm/fleet/tree/main/charts/fleet) alongside the `uds-fleet-config` UDS config chart. Root [Zarf values](../values.yaml) provide defaults for both charts (mapped with `sourcePath: "."` / `targetPath: "."`). The test bundle supplies additional values through [`values_files`](../bundle/bundle.uds.hcl).
 
 This package targets Zarf v1 / `zarf.dev/v1beta1`. Deploy-time inputs are package values (`--values` / `--set-values`), not v1alpha1 variables.
 
@@ -43,8 +43,8 @@ MySQL passwords and `fleet.serverPrivateKey` are not set in the test bundle valu
 
 | Key | Purpose |
 | --- | --- |
-| `domain` | Base domain. fleetdm is exposed at `https://fleet.<domain>`. |
-| `hostName` | Hostname the fleetdm server itself uses. Keep in sync with `domain`. |
+| `domain` | Base domain. FleetDM is exposed at `https://fleet.<domain>`. |
+| `hostName` | Hostname the FleetDM server itself uses. Keep in sync with `domain`. |
 | `sso.enabled` | Optional Keycloak SSO via the Package CR. Off by default; validate before enabling. |
 | `monitoring.enabled` / `path` | ServiceMonitor scrape. Path defaults to `/healthz` (TODO: confirm vs `/metrics`). |
 | `fleet.listenPort` / `serviceName` / `selector` | Must match the official chart's Service (`fleet` / `app: fleet` / port 8080). |
@@ -61,6 +61,6 @@ See [Networking patterns](./networking-patterns.md) for the allow rules.
 
 ## Trust bundle
 
-The Package CR still wires the `uds-trust-bundle` ConfigMap and pod-reload annotations for `app=fleet`. The official fleetdm chart does not automatically mount that bundle the way the reference-package Go app did via `extraVolumes`. Treat additional CA trust as a TODO if you need custom or DoD PKI.
+The Package CR still wires the `uds-trust-bundle` ConfigMap and pod-reload annotations for `app=fleet`. The official FleetDM chart does not automatically mount that bundle the way the reference-package Go app did via `extraVolumes`. Treat additional CA trust as a TODO if you need custom or DoD PKI.
 
 See [Manage trust bundles](https://docs.defenseunicorns.com/core/how-to-guides/networking/manage-trust-bundles/) for UDS Core guidance.

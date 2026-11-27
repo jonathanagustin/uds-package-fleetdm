@@ -1,10 +1,10 @@
 # Copyright 2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
-# Test bundle for the fleetdm UDS package.
+# Test bundle for the FleetDM UDS package.
 # kind / bundle_api_version remain the UDS bundle schema (not Zarf v1beta1).
 # The official reference-package bundle also pulls postgres-operator and
-# minio-operator; this small-dev fleetdm package uses the chart's bundled
+# minio-operator; this small-dev FleetDM package uses the chart's bundled
 # MySQL + Valkey subcharts instead, so those operators are not included.
 
 uds {
@@ -13,7 +13,7 @@ uds {
 
 metadata {
   name        = "fleetdm-test"
-  description = "A UDS bundle for deploying fleetdm (fleetdm.com) on a development cluster"
+  description = "A UDS bundle for deploying FleetDM (fleetdm.com) on a development cluster"
   version     = "dev"
 }
 

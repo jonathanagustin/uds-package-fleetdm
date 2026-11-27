@@ -1,7 +1,7 @@
 # Copyright 2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
-# Test-bundle values for the fleetdm package. Templates read defaults.uds.hcl
+# Test-bundle values for the FleetDM package. Templates read defaults.uds.hcl
 # (and config.uds.hcl overrides) via .vars.
 #
 # Do not put real secrets in this file. mysql.auth.password / rootPassword and

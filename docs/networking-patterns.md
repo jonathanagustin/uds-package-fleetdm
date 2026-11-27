@@ -9,7 +9,7 @@ UDS packages declare their networking in a `Package` CR. The UDS Operator transl
 
 A typical UDS package network block covers three concerns: exposing the application through a gateway, scoped intra-namespace communication, and egress to its dependencies.
 
-This package exposes fleetdm on the tenant gateway at `https://fleet.<domain>` and uses IntraNamespace allow rules for the bundled MySQL and Valkey subcharts (they run in the `fleet` namespace).
+This package exposes FleetDM on the tenant gateway at `https://fleet.<domain>` and uses IntraNamespace allow rules for the bundled MySQL and Valkey subcharts (they run in the `fleet` namespace).
 
 ```yaml
 # chart/templates/uds-package.yaml
@@ -31,7 +31,7 @@ spec:
 
       - direction: Egress
         remoteGenerated: IntraNamespace
-        description: fleetdm to bundled MySQL and Valkey in the fleet namespace
+        description: FleetDM to bundled MySQL and Valkey in the fleet namespace
 ```
 
 ## Non-authservice SSO
@@ -77,7 +77,7 @@ allow:
     description: "External API"
 ```
 
-This scaffold currently includes a temporary `remoteGenerated: Anywhere` rule on port 443 for optional fleetdm vulnerability feeds and integrations. That is broader than `remoteHost`. TODO: tighten it for production.
+This scaffold currently includes a temporary `remoteGenerated: Anywhere` rule on port 443 for optional FleetDM vulnerability feeds and integrations. That is broader than `remoteHost`. TODO: tighten it for production.
 
 > [!IMPORTANT]
 > `remoteGenerated: Anywhere` opens unrestricted egress. Prefer a specific `remoteHost` or scoped `remoteNamespace` rule wherever the target is known.

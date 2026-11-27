@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
 # Flavor overlay for `unicorn`.
-# Placeholder: uses the same official fleetdm images as upstream until a
+# Placeholder: uses the same official FleetDM images as upstream until a
 # hardened unicorn rebuild exists. TODO: replace if/when this is donated.
 
 imageRepository: fleetdm/fleet

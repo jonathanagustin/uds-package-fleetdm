@@ -2,24 +2,24 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
 # Root Zarf package values. Mapped onto both the uds-fleet-config chart and the
-# official fleetdm Helm chart (sourcePath: "." / targetPath: "."). Unknown keys
+# official FleetDM Helm chart (sourcePath: "." / targetPath: "."). Unknown keys
 # are ignored by the chart that does not define them.
 #
-# Tuned for a SMALL single-node / dev deploy with the fleetdm chart's bundled
+# Tuned for a SMALL single-node / dev deploy with the FleetDM chart's bundled
 # MySQL + Valkey subcharts. Those subcharts are for dev and test only.
 # https://fleetdm.com/guides/deploy-fleet-on-kubernetes
 #
 # Override at deploy time with --values / --set-values, or via the test bundle
 # values file and defaults.uds.hcl. Do not commit real secrets.
 
-# Base domain for the UDS tenant gateway. fleetdm is served at https://fleet.<domain>
+# Base domain for the UDS tenant gateway. FleetDM is served at https://fleet.<domain>
 domain: "uds.dev"
 
-# Hostname used by fleetdm itself. Keep in sync with domain (expose host is `fleet`).
+# Hostname used by FleetDM itself. Keep in sync with domain (expose host is `fleet`).
 hostName: "fleet.uds.dev"
 
 sso:
-  # TODO: validate fleetdm OIDC against UDS Core Keycloak before enabling.
+  # TODO: validate FleetDM OIDC against UDS Core Keycloak before enabling.
   enabled: false
   secretName: fleet-sso
 
@@ -29,15 +29,15 @@ monitoring:
   path: /healthz
   portName: http
 
-# Used by the uds-fleet-config chart and (for listenPort) the fleetdm Helm chart.
+# Used by the uds-fleet-config chart and (for listenPort) the FleetDM Helm chart.
 fleet:
   listenPort: 8080
   # K8s Service name when the Helm release name is `fleet`.
   serviceName: fleet
-  # Label selector used by the fleetdm chart (podAntiAffinity on app=fleet).
+  # Label selector used by the FleetDM chart (podAntiAffinity on app=fleet).
   selector:
     app: fleet
-  # fleetdm server private key (FLEET_SERVER_PRIVATE_KEY). Required for macOS MDM.
+  # FleetDM server private key (FLEET_SERVER_PRIVATE_KEY). Required for macOS MDM.
   # Leave empty only for a throwaway local test. Do not commit a real value.
   # https://fleetdm.com/docs/configuration/fleet-server-configuration#server-private-key
   serverPrivateKey: ""

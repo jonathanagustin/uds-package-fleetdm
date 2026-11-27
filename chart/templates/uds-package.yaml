@@ -18,7 +18,7 @@ spec:
         uds.dev/pod-reload-selector: "app=fleet"
   {{- if .Values.sso.enabled }}
   sso:
-    - name: fleetdm Login
+    - name: FleetDM Login
       protocol: openid-connect
       clientId: uds-fleetdm
       secretName: {{ .Values.sso.secretName }}
@@ -32,7 +32,7 @@ spec:
         APP_CALLBACK_URL: "https://fleet.{{ .Values.domain }}/callback"
   {{- end }}
   {{- if .Values.monitoring.enabled }}
-  # TODO: confirm selector, portName, and path against the running fleetdm Service.
+  # TODO: confirm selector, portName, and path against the running FleetDM Service.
   monitor:
     - selector:
         {{- toYaml .Values.fleet.selector | nindent 8 }}
@@ -40,14 +40,14 @@ spec:
       portName: {{ .Values.monitoring.portName }}
       path: {{ .Values.monitoring.path }}
       kind: ServiceMonitor
-      description: fleetdm health / metrics scrape (placeholder)
+      description: FleetDM health / metrics scrape (placeholder)
   {{- end }}
 
   network:
     serviceMesh:
       mode: ambient
     expose:
-      # Publishes fleetdm on the UDS tenant gateway at https://fleet.<domain>
+      # Publishes FleetDM on the UDS tenant gateway at https://fleet.<domain>
       # The chart's own Ingress is left disabled; UDS owns ingress.
       - service: {{ .Values.fleet.serviceName }}
         selector:
@@ -66,14 +66,14 @@ spec:
 
       - direction: Egress
         remoteGenerated: IntraNamespace
-        description: fleetdm to bundled MySQL and Valkey in the fleet namespace
+        description: FleetDM to bundled MySQL and Valkey in the fleet namespace
 
-      # fleetdm optionally reaches out for vulnerability feeds, software, and integrations.
+      # FleetDM optionally reaches out for vulnerability feeds, software, and integrations.
       # TODO: tighten this for production (pin destinations rather than Anywhere).
       - direction: Egress
         remoteGenerated: Anywhere
         port: 443
-        description: "TODO: tighten - optional fleetdm egress for vulnerability intel and integrations"
+        description: "TODO: tighten - optional FleetDM egress for vulnerability intel and integrations"
 
       {{- if .Values.sso.enabled }}
       - direction: Egress

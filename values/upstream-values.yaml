@@ -1,7 +1,7 @@
 # Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
-# Flavor overlay for `upstream` (official fleetdm images).
+# Flavor overlay for `upstream` (official FleetDM images).
 # Merged onto the `fleet` Helm chart (see the root zarf.yaml component).
 #
 # TODO: keep imageTag in sync with the Helm chart appVersion / imageTag

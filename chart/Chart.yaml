@@ -3,7 +3,7 @@
 
 apiVersion: v2
 name: uds-fleet-config
-description: UDS Package config chart for fleetdm (fleetdm.com) - gateway expose, network policy, and optional secrets
+description: UDS Package config chart for FleetDM (fleetdm.com) - gateway expose, network policy, and optional secrets
 type: application
 version: 0.1.0
 appVersion: "0.1.0"
