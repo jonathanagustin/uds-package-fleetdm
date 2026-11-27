@@ -18,7 +18,7 @@ metadata:
   # FleetDM's official Helm chart.
   name: fleetdm
   description: "WIP UDS package for FleetDM (fleetdm.com) device management"
-  version: "dev"
+  version: "4.96.0-uds.0"
   # https://docs.defenseunicorns.com/core/main/concepts/configuration-and-packaging/package-metadata/
   annotations:
     dev.uds.title: "FleetDM"

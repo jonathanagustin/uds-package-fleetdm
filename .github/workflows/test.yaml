@@ -44,8 +44,8 @@ jobs:
     uses: defenseunicorns/uds-common/.github/workflows/callable-test.yaml@7a86081440df7e1f4df1f4a6f9286642f9fd4d10 # v1.34.0
     with:
       timeout: 30
-      options: --set BASE_REPO="ghcr.io/uds-packages"
-      runsOn: appstore-4-core-amd64
+      options: --set BASE_REPO="ghcr.io/jonathanagustin"
+      runsOn: ubuntu-latest
       upgrade-flavors: ${{ needs.check-flavor.outputs.upgrade-flavors }}
       flavor: ${{ matrix.flavor }}
       type: ${{ matrix.type }}

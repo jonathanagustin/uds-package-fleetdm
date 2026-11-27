@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ${{ matrix.architecture == 'arm64' && 'appstore-4-core-arm64' || 'appstore-4-core-amd64' }}
+    runs-on: ${{ matrix.architecture == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 40
     permissions:
       contents: write # Allows writing the content of the repository.
@@ -33,7 +33,7 @@ jobs:
         uses: defenseunicorns/uds-common/.github/actions/publish@7a86081440df7e1f4df1f4a6f9286642f9fd4d10 # v1.34.0
         with:
           flavor: ${{ matrix.flavor }}
-          options: --set BASE_REPO="ghcr.io/uds-packages"
+          options: --set BASE_REPO="ghcr.io/jonathanagustin"
           registry1-username: ${{ secrets.IRON_BANK_ROBOT_USERNAME }}
           registry1-password: ${{ secrets.IRON_BANK_ROBOT_PASSWORD }}
           rapidfort-username: ${{ secrets.RAPIDFORT_USERNAME }}

@@ -11,7 +11,7 @@ kind: ZarfComponentConfig
 metadata:
   name: fleetdm
   description: "Shared (flavor-agnostic) charts for the FleetDM UDS package"
-  version: "dev"
+  version: "4.96.0-uds.0"
 
 values:
   files:

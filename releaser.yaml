@@ -1,12 +1,11 @@
 # Copyright 2024-2026 Defense Unicorns
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
-# TODO: align published package versions with a real release process.
-# These flavor versions are WIP placeholders, not published artifacts.
+# Baseline package version follows UDS semver+suffix (Fleet app v4.96.0).
 flavors:
   - name: upstream
     # renovate-uds: datasource=docker depName=fleetdm/fleet
-    version: 0.1.0-dev
+    version: 4.96.0-uds.0
   - name: unicorn
     # renovate-uds: datasource=docker depName=fleetdm/fleet
-    version: 0.1.0-dev
+    version: 4.96.0-uds.0

@@ -14,13 +14,13 @@ uds {
 metadata {
   name        = "fleetdm-test"
   description = "A UDS bundle for deploying FleetDM (fleetdm.com) on a development cluster"
-  version     = "dev"
+  version     = "4.96.0-uds.0"
 }
 
 package "fleetdm" {
   # Tarball name follows metadata.name + version in the root zarf.yaml.
   # Created by `uds run create-dev-package` (not run as part of this scaffold).
-  source       = "../zarf-package-fleetdm-${sys.arch}-dev.tar.zst"
+  source       = "../zarf-package-fleetdm-${sys.arch}-4.96.0-uds.0.tar.zst"
   values_files = ["values/fleetdm.yaml"]
 
   signature_verification {
