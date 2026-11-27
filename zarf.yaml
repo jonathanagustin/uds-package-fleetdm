@@ -33,11 +33,13 @@ values:
     - values.yaml
   schema: values.schema.json
 
+# Do not author a `build:` block in this source zarf.yaml. In zarf.dev/v1beta1,
+# `build` is Zarf-generated package-build metadata (architecture, version, and
+# aggregateChecksum are required). `build.versionRequirements` is only valid on
+# that generated object, and Zarf v1.0.1 lint rejects a source package that
+# sets `build` without those fields. There is no other supported source field
+# for a minimum Zarf version; apiVersion zarf.dev/v1beta1 implies Zarf >= 1.0.0.
 # https://docs.zarf.dev/schema/v1beta1-package/#versionrequirement
-build:
-  versionRequirements:
-    - version: "1.0.0"
-      reason: "Package authored for Zarf v1beta1 schema"
 
 # Only official upstream images are packaged today. The unicorn flavor is kept
 # to match the reference-package layout; it currently uses the same official
