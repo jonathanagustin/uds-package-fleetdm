@@ -36,7 +36,7 @@ spec:
 
 ## Non-authservice SSO
 
-Applications that handle SAML or OIDC natively (not through authservice) need to add the Keycloak network rules manually. The operator only generates these automatically for authservice clients. This package includes those rules only when `sso.enabled` is true (it is false by default). FleetDM uses SAML against Keycloak, not OIDC.
+Applications that handle SAML or OIDC natively (not through authservice) need to add the Keycloak network rules manually. The operator only generates these automatically for authservice clients. This package includes those rules when `sso.enabled` is true (the default). FleetDM uses SAML against Keycloak, not OIDC.
 
 ```yaml
 # chart/templates/uds-package.yaml

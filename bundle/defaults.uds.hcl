@@ -3,6 +3,6 @@
 
 variables = {
   domain             = "uds.dev"
-  sso_enabled        = false
+  sso_enabled        = true
   monitoring_enabled = true
 }

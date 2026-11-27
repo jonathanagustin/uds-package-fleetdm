@@ -7,11 +7,15 @@
 domain: "uds.dev"
 
 sso:
-  # Provisions a Keycloak SAML client (protocol: saml, attributes map,
-  # secretConfig). FleetDM SSO is SAML 2.0, not OIDC. Off by default;
-  # also configure FleetDM's SAML settings when enabling. secretName is
-  # the Kubernetes Secret name (secretConfig.name), default fleet-sso.
-  enabled: false
+  # Enabled by default (UDS package requirement: protect end-user access
+  # via UDS Core SSO). Provisions a Keycloak SAML client (protocol: saml,
+  # attributes map, secretConfig). FleetDM SSO is SAML 2.0, not OIDC.
+  # Enabling the Package CR only provisions the Keycloak SAML client and
+  # Secret; FleetDM's own SAML settings must still be pointed at Keycloak
+  # at deploy time (SP entity ID uds-fleetdm, IdP SSO/metadata URLs from
+  # the generated fleet-sso secret). secretName is the Kubernetes Secret
+  # name (secretConfig.name), default fleet-sso.
+  enabled: true
   secretName: fleet-sso
 
 monitoring:
