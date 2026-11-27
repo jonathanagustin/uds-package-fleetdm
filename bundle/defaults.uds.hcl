@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Defense-Unicorns-Commercial
 
 variables = {
-  domain                 = "uds.dev"
-  sso_enabled            = true
-  monitoring_enabled     = true
-  object_storage_enabled = true
+  domain             = "uds.dev"
+  sso_enabled        = false
+  monitoring_enabled = true
 }

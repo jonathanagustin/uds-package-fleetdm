@@ -1,282 +1,61 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "fleetdm package values",
+  "type": "object",
   "additionalProperties": false,
+  "required": ["domain", "hostName"],
   "properties": {
-    "additionalNetworkAllow": {
-      "type": "array"
-    },
-    "database": {
-      "properties": {
-        "secretKey": {
-          "type": "string"
-        },
-        "secretName": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
     "domain": {
-      "description": "Domain used for the application and SSO callback URLs.",
+      "description": "Base domain for the UDS tenant gateway. fleetdm is served at https://fleet.<domain>.",
       "minLength": 1,
       "type": "string"
     },
-    "extraEnv": {
-      "items": {
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "value": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "extraVolumeMounts": {
-      "items": {
-        "properties": {
-          "mountPath": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "readOnly": {
-            "type": "boolean"
-          }
-        },
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "extraVolumes": {
-      "items": {
-        "properties": {
-          "configMap": {
-            "properties": {
-              "name": {
-                "type": "string"
-              },
-              "optional": {
-                "type": "boolean"
-              }
-            },
-            "type": "object"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "type": "array"
-    },
-    "logging": {
-      "properties": {
-        "dbLevel": {
-          "enum": ["error", "warn", "info", "debug"],
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "monitoring": {
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "objectStorage": {
-      "properties": {
-        "accessKey": {
-          "type": "string"
-        },
-        "accessKeyKey": {
-          "type": "string"
-        },
-        "bucket": {
-          "type": "string"
-        },
-        "enabled": {
-          "type": "boolean"
-        },
-        "endpoint": {
-          "type": "string"
-        },
-        "existingSecret": {
-          "properties": {
-            "accessKeyKey": {
-              "type": "string"
-            },
-            "name": {
-              "type": "string"
-            },
-            "secretKeyKey": {
-              "type": "string"
-            }
-          },
-          "type": "object"
-        },
-        "internal": {
-          "type": "boolean"
-        },
-        "namespace": {
-          "type": "string"
-        },
-        "port": {
-          "maximum": 65535,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "secretKey": {
-          "type": "string"
-        },
-        "secretKeyKey": {
-          "type": "string"
-        },
-        "secretName": {
-          "type": "string"
-        },
-        "selector": {
-          "properties": {
-            "v1.min.io/tenant": {
-              "type": "string"
-            }
-          },
-          "type": "object"
-        },
-        "useSSL": {
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "podSecurityContext": {
-      "properties": {
-        "fsGroup": {
-          "type": "integer"
-        },
-        "runAsGroup": {
-          "type": "integer"
-        },
-        "runAsUser": {
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "postgres": {
-      "properties": {
-        "connectionOptions": {
-          "type": "string"
-        },
-        "dbName": {
-          "type": "string"
-        },
-        "existingSecret": {
-          "properties": {
-            "name": {
-              "type": "string"
-            },
-            "passwordKey": {
-              "type": "string"
-            },
-            "usernameKey": {
-              "type": "string"
-            }
-          },
-          "type": "object"
-        },
-        "host": {
-          "type": "string"
-        },
-        "internal": {
-          "type": "boolean"
-        },
-        "namespace": {
-          "type": "string"
-        },
-        "password": {
-          "type": "string"
-        },
-        "port": {
-          "maximum": 65535,
-          "minimum": 1,
-          "type": "integer"
-        },
-        "selector": {
-          "properties": {
-            "cluster-name": {
-              "type": "string"
-            }
-          },
-          "type": "object"
-        },
-        "username": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "securityContext": {
-      "properties": {
-        "allowPrivilegeEscalation": {
-          "type": "boolean"
-        },
-        "capabilities": {
-          "properties": {
-            "drop": {
-              "items": {
-                "type": "string"
-              },
-              "type": "array"
-            }
-          },
-          "type": "object"
-        },
-        "readOnlyRootFilesystem": {
-          "type": "boolean"
-        },
-        "runAsNonRoot": {
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "service": {
-      "properties": {
-        "port": {
-          "type": "number"
-        },
-        "targetPort": {
-          "type": "number"
-        },
-        "type": {
-          "type": "string"
-        }
-      },
-      "type": "object"
+    "hostName": {
+      "description": "Hostname used by fleetdm itself. Keep in sync with domain; the expose host is fleet.",
+      "minLength": 1,
+      "type": "string"
     },
     "sso": {
+      "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "guestLoginEnabled": {
-          "type": "boolean"
-        },
-        "secretName": {
-          "type": "string"
+        "enabled": { "type": "boolean" },
+        "secretName": { "type": "string" }
+      }
+    },
+    "monitoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "path": { "type": "string" },
+        "portName": { "type": "string" }
+      }
+    },
+    "fleet": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "listenPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "serviceName": { "type": "string" },
+        "selector": { "type": "object" },
+        "serverPrivateKey": {
+          "type": "string",
+          "description": "fleetdm server private key (FLEET_SERVER_PRIVATE_KEY). Required for macOS MDM."
         }
-      },
-      "type": "object"
-    }
-  },
-  "required": ["domain", "sso", "postgres", "objectStorage"],
-  "type": "object"
+      }
+    },
+    "replicas": { "type": "integer", "minimum": 1 },
+    "resources": { "type": "object" },
+    "ingress": { "type": "object" },
+    "vulnProcessing": { "type": "object" },
+    "mysql": { "type": "object" },
+    "database": { "type": "object" },
+    "redis": { "type": "object" },
+    "valkey": { "type": "object" },
+    "cache": { "type": "object" },
+    "envsFrom": { "type": "array" },
+    "environments": { "type": "object" },
+    "additionalNetworkAllow": { "type": "array" }
+  }
 }
